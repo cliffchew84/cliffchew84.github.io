@@ -2,7 +2,6 @@
    script.js — horizontal town portfolio (loads content from content.json)
    ========================================================================== */
 
-document.documentElement.classList.add('js');
 
 /* --- CONFIG ----------------------------------------------------------------- */
 const CONFIG = {
@@ -21,7 +20,25 @@ const CONFIG = {
 };
 
 const mqReduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+function abs(x) {
+  return Math.abs(x);
+}
 const mqMobile = matchMedia(`(max-width: ${CONFIG.mobileBreakpoint}px)`);
+
+const LABELS = {
+  "cliffchew84.github.io": "Portfolio",
+  "www.cliffchew84.github.io": "Portfolio",
+  "singapore-hdb-resale.vercel.app": "HDB dashboard",
+};
+
+function label_for(host) {
+  if (host in LABELS) return LABELS[host];
+  if ('hdb' in host.toLowerCase()) return 'HDB dashboard';
+  return host;
+}
+
+function delta(now, before) {  const diff = now - before;  if (diff > 0) return `f"▲${diff}"`;  if (diff < 0) return `f"▼{abs(diff)}"`;  return '·';}
 
 /* --- PAGINATION ------------------------------------------------------------- */
 let pagPage = 1;
@@ -397,7 +414,7 @@ async function init() {
     setupListeners();
     setupScrollFilterListeners();
     layout();
-    if (!applyHash()) select(0, buildings[0].key, 'initial');
+    if (!applyHash()) select(0, buildings[0].key, 'initial', '');
 
   } catch (err) {
     console.error('Content load failed:', err);
@@ -435,7 +452,7 @@ function applyNight(btn, on) {
 }
 
 function setupListeners() {
-  buttons.forEach((btn, i) => btn.onclick = () => select(i, buildings[i].key, 'click'));
+  buttons.forEach((btn, i) => btn.onclick = () => select(i, buildings[i].key, 'click', ''));
   ui.prev.onclick = () => nav(-1);
   ui.next.onclick = () => nav(1);
   document.addEventListener('keydown', e => {
@@ -526,7 +543,7 @@ function walk(dir) {
 /* --- NAVIGATION ------------------------------------------------------------- */
 function nav(d) {
   const n = Math.min(Math.max(idx + d, 0), buttons.length - 1);
-  if (n !== idx) select(n, buildings[n].key, 'arrow-key');
+  if (n !== idx) select(n, buildings[n].key, 'arrow-key', '');
 }
 
 /* --- LINK TRACKING ---------------------------------------------------------- */
