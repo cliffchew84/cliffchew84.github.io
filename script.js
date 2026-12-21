@@ -16,13 +16,36 @@ const CONFIG = {
   rodBaseSeconds: 0.35,
   rodTravelDivisor: 700,
   rodMinSeconds: 0.75,
-  rodMaxSeconds: 1.7,
+  rodMaxSeconds: 0.9,
 };
+
+document.documentElement.classList.add('js');
 
 const mqReduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 function abs(x) {
   return Math.abs(x);
+}
+
+/* Spawn tiny dust particles around each building image */
+function createParticles(img) {
+  const count = 12;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle fall';
+    const rect = img.getBoundingClientRect();
+    let left = rect.left + Math.random() * rect.width - rect.width / 2;
+    let top = rect.top + Math.random() * rect.height - rect.height / 2;
+    p.style.left = left + 'px';
+    p.style.top = top + 'px';
+    p.style.width = '3px';
+    p.style.height = '3px';
+    p.style.background = 'var(--ink)';
+    p.style.borderRadius = '50%';
+    p.style.transform = `translate(${left}px, ${top}px)`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1200);
+  }
 }
 const mqMobile = matchMedia(`(max-width: ${CONFIG.mobileBreakpoint}px)`);
 
@@ -150,13 +173,19 @@ function buildEntryHTML(entry, defaultIcon) {
   const icon = entry.icon || defaultIcon;
   const desc = entry.desc ? `<p class="entry-desc-text">${entry.desc}</p>` : '';
   const slug = slugify(entry.title);
-  return `<li id="entry-${slug}" data-slug="${slug}"><a href="${entry.url}" target="_blank" rel="noopener noreferrer">
-    <img class="entry-icon" src="assets/${icon}" alt="" aria-hidden="true" width="36" height="36">
+  const inner = `<img class="entry-icon" src="assets/${icon}" alt="" aria-hidden="true" width="36" height="36">
     <div class="entry-content">
       <div class="entry-head"><span class="entry-title">${entry.title}</span><span class="entry-meta">${entry.meta}</span></div>
       ${desc}
       ${buildTagsHTML(entry.tags)}
-    </div>
+    </div>`;
+  // An entry with no url is a placeholder, not a link.
+  if (!entry.url) {
+    return `<li id="entry-${slug}" data-slug="${slug}" class="entry-pending">${inner}
+    <span class="entry-arrow" aria-hidden="true">·</span></li>`;
+  }
+  return `<li id="entry-${slug}" data-slug="${slug}"><a href="${entry.url}" target="_blank" rel="noopener noreferrer">
+    ${inner}
     <span class="entry-arrow">→</span></a></li>`;
 }
 
@@ -410,10 +439,14 @@ async function init() {
       _raw: b
     }));
 
+    // Spawn dust particles around images
+    buildings.forEach(b => {
+      if (b.img) createParticles(b.img);
+    });
+    layout();
     buildButtons();
     setupListeners();
     setupScrollFilterListeners();
-    layout();
     if (!applyHash()) select(0, buildings[0].key, 'initial', '');
 
   } catch (err) {
@@ -507,7 +540,7 @@ function layout() {
 
   const cb = buttons[idx];
   if (cb) {
-    const charHalf = (ui.char.offsetWidth || 58) / 2;
+    const charHalf = (ui.char.offsetWidth || 44) / 2;
     const newLeft = Math.max(0, cb.offsetLeft + cb.offsetWidth / 2 + ro - charHalf);
     charTargetLeft = newLeft;
     ui.char.style.left = newLeft + 'px';
@@ -533,10 +566,12 @@ function walk(dir) {
   ui.charEl.offsetWidth;
   if (dir === 'left' || dir === 'right') ui.charEl.classList.add('char-move-' + dir);
 
+  ui.strip.classList.add('is-walking');
   setTimeout(() => {
     ui.charEl.classList.remove('char-move-left', 'char-move-right');
     ui.char.style.removeProperty('--walk-duration');
-    ui.char.style.transitionDuration = '0.9s';
+    ui.char.style.transitionDuration = '0.55s';
+    ui.strip.classList.remove('is-walking');
   }, duration * 1000);
 }
 
@@ -615,9 +650,15 @@ function select(i, k, source, entrySlug) {
   const tm = Math.min(CONFIG.rodMaxSeconds, Math.max(CONFIG.rodMinSeconds, CONFIG.rodBaseSeconds + tr / CONFIG.rodTravelDivisor));
   ui.stage.style.setProperty('--rod-travel', `${tr}px`);
   ui.stage.style.setProperty('--unroll-time', `${tm.toFixed(2)}s`);
-  ui.stage.classList.remove('is-open', 'is-unrolling');
-  ui.stage.offsetWidth;
-  ui.stage.classList.add('is-unrolling');
+  // A building switch replays the unroll; filters and paging stay instant.
+  // The first visit has nothing to unroll, so it opens the scroll straight away.
+  if (source === 'initial' || source === 'hash') {
+    ui.stage.classList.add('is-open');
+  } else if (dir !== 'none') {
+    ui.stage.classList.remove('is-open', 'is-unrolling');
+    ui.stage.offsetWidth;
+    ui.stage.classList.add('is-unrolling');
+  }
 
   const tp = window.scrollY + ui.stage.getBoundingClientRect().top;
   if (window.scrollY > tp + 4) window.scrollTo({ top: tp, behavior: mqReduced.matches ? 'auto' : 'smooth' });

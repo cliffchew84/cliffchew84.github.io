@@ -3,13 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Town — Horizontal Prototype, Redesigned</title>
+<title>Cliff's Town — Portfolio</title>
+<meta name="description" content="Cliff's portfolio: data and public housing work, tools, talks, and writing." />
+<meta property="og:title" content="Cliff's Town — Portfolio" />
+<meta property="og:description" content="Cliff's portfolio: data and public housing work, tools, talks, and writing." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
 <script>
 try { if (localStorage.getItem('night') === '1') document.documentElement.classList.add('night'); } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap">
 <link rel="stylesheet" href="style.css" />
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
@@ -23,20 +28,23 @@ try { if (localStorage.getItem('night') === '1') document.documentElement.classL
 </head>
 <body>
 
-<a class="skip-link" href="#panel">Skip to content</a>
+<a class="skip-link" href="#panel" aria-label="Skip to main content">Skip to content</a>
 
 <div class="town-strip" id="strip">
   <div class="hero-title">
     <h1>Cliff's Town</h1>
     <p>A walkable portfolio — pick a building, read its scroll.</p>
   </div>
-  <button class="night-toggle" id="night-toggle" aria-pressed="false">🌙 Night</button>
+  <button class="night-toggle" id="night-toggle" aria-pressed="false" aria-label="Toggle night mode">🌙 Night</button>
   <button class="town-arrow prev" id="town-prev" aria-label="Previous building">‹</button>
   <button class="town-arrow next" id="town-next" aria-label="Next building">›</button>
   <div class="buildings-row">
     <!-- Buttons built by script.js from content.json -->
   </div>
+  <div class="town-ground" aria-hidden="true"></div>
+  <div class="town-patrol" aria-hidden="true"></div>
   <div class="character-wrap" id="char"><div class="character" id="char-el"></div></div>
+  <p class="strip-hint" aria-hidden="true">← → walk the town · / search</p>
 </div>
 
 <main class="main-panel">
@@ -55,7 +63,7 @@ try { if (localStorage.getItem('night') === '1') document.documentElement.classL
           </p>
         </div>
       </header>
-      <div class="scroll-filters" id="scroll-filters" hidden>
+      <div class="scroll-filters" id="scroll-filters" role="group" aria-label="Search and filter entries" hidden>
         <div class="scroll-chips" id="scroll-chips" role="group" aria-label="Filter by topic"></div>
         <div class="scroll-search">
           <svg class="scroll-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -67,7 +75,7 @@ try { if (localStorage.getItem('night') === '1') document.documentElement.classL
           <button class="scroll-search-clear" id="scroll-clear" type="button" aria-label="Clear search" hidden>×</button>
         </div>
         <nav class="pagination-nav" id="panel-pager" aria-label="Scroll pages" hidden></nav>
-        <p class="scroll-filter-status" id="scroll-filter-status" hidden>
+        <p class="scroll-filter-status" id="scroll-filter-status" aria-live="polite" hidden>
           <span id="scroll-filter-count" role="status" aria-live="polite"></span>
           <button type="button" id="scroll-filter-clear" hidden>Clear</button>
         </p>

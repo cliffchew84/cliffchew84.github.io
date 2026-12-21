@@ -88,16 +88,16 @@
         {
           "title": "Singapore Resale Public Housing Analysis",
           "meta": "Visualisation · 2024",
-          "url": "https://singapore-hdb-resale.vercel.app/",
+          "url": "https://sg-housing-flash.vercel.app/",
           "desc": "Personal project using Singapore public housing resale data from data.gov.sg to analyse our Singapore public housing resale prices.",
           "icon": "item-hammer-transparent.webp",
           "topics": ["Housing", "Data"],
           "tags": [
-            "DuckDB-Wasm",
             "Cloudflare R2",
             "D3.js",
             "React",
-            "Vercel"
+            "Vercel",
+            "Clickhouse"
           ]
         },
         {
