@@ -52,22 +52,17 @@ button { font-family: inherit; }
 }
 .town-strip::before {
   content: "";
-  position: absolute; left: -20%; right: -20%; top: 6%; height: 62%;
-  background:
-    radial-gradient(38% 48% at 32% 40%, var(--sky-a) 0%, var(--sky-b) 70%),
-    radial-gradient(30% 40% at 68% 26%, var(--sky-a) 0%, var(--sky-b) 70%),
-    radial-gradient(42% 46% at 82% 52%, var(--sky-a) 0%, var(--sky-b) 70%);
-  animation: cloudDrift 90s linear infinite;
+  position: absolute; inset: 0;
+  background: url('assets/town_2.webp') center 62% / cover no-repeat;
   pointer-events: none;
 }
+.town-strip.night::before { background-image: url('assets/town_2_night.webp'); }
 @keyframes cloudDrift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
 @keyframes skyDrift { from { transform: translateX(-2%); } to { transform: translateX(2%); } }
 /* Night: deeper sky, colder horizon, the room lights up instead. */
 .town-strip.night {
   background: linear-gradient(180deg, #0b1118 0%, #131c22 45%, #1b2118 72%, #0a0906 100%);
-  --sky-a: rgba(160, 190, 220, 0.05);
 }
-.town-strip.night::before { opacity: 0.6; }
 /* Night: the room darkens, the parchment stays the brightest thing. */
 html.night .main-panel { background-color: #07060a; }
 html.night .main-panel::after {
@@ -251,15 +246,6 @@ html.night .strip-hint { color: rgba(200, 214, 235, 0.6); }
   66%  { background-position: -3148px 0; }
   100% { background-position: -1889px 0; }
 }
-
-/* --- Patrol path ---------------------------------------------------------- */
-.town-patrol {
-  position: absolute; bottom: 50px; left: 0; right: 0; height: 2px; z-index: 3;
-  pointer-events: none; opacity: 0;
-  background: linear-gradient(90deg, transparent, rgba(232,200,120,0.55), transparent);
-  transition: opacity 0.3s ease;
-}
-.town-strip.is-walking .town-patrol { opacity: 1; }
 
 /* --- Scroll Panel --------------------------------------------------------- */
 .main-panel {
@@ -596,7 +582,7 @@ html.night .strip-hint { color: rgba(200, 214, 235, 0.6); }
 /* --- Responsive ----------------------------------------------------------- */
 @media (max-width: 700px) {
   .town-strip { height: 150px; }
-  .town-strip::before, .town-ground, .town-patrol { display: none; }
+  .town-strip::before, .town-ground { display: none; }
   .buildings-row, .town-strip.can-slide .buildings-row { padding-bottom: 10px; }
   .hero-title h1 { font-size: 16px; }
   .hero-title p { font-size: 11px; }
@@ -676,3 +662,99 @@ html.night .strip-hint { color: rgba(200, 214, 235, 0.6); }
   background: var(--gold-light);
 }
 .internal-badge[hidden] { display: none; }
+
+/* --- Project Card Dialog --------------------------------------------------- */
+.project-overlay {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.project-overlay[hidden] { display: none; }
+.project-overlay-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(6, 5, 3, 0.62);
+}
+.project-card {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 640px;
+  max-height: min(85vh, 720px); overflow: auto;
+  padding: 30px 34px 28px;
+  background: linear-gradient(180deg, #fbf7ef, #f2e9d7);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  color: var(--ink);
+}
+.project-card-close {
+  position: absolute; top: 12px; right: 12px;
+  width: 32px; height: 32px; padding: 0 0 2px;
+  background: transparent; color: var(--seal-red);
+  border: 1px solid var(--border-strong); border-radius: 50%;
+  font-size: 19px; line-height: 1; cursor: pointer;
+}
+.project-card-close:hover { background: var(--accent-soft); }
+.project-card-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.project-card h3 {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: 26px; line-height: 1.15; margin: 0 40px 2px 0;
+}
+.project-card-meta {
+  font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-soft); margin: 0 0 12px;
+}
+.project-card-desc { font-size: 16px; line-height: 1.6; margin: 0 0 14px; }
+.project-card-points { margin: 0 0 14px; padding: 0; list-style: none; }
+.project-card-points li {
+  position: relative; padding-left: 18px;
+  font-size: 15px; line-height: 1.65; color: var(--ink); opacity: 0.9;
+}
+.project-card-points li::before {
+  content: "◆"; position: absolute; left: 0; top: 0.35em;
+  color: var(--gold); font-size: 10px;
+}
+.project-card-tags { margin: 0 0 16px; }
+.project-card-visit {
+  display: inline-block; padding: 10px 18px; min-height: 44px;
+  background: var(--accent); color: var(--paper);
+  border-radius: var(--radius); text-decoration: none;
+  font-size: 14px; letter-spacing: 0.04em;
+}
+.project-card-visit:hover { background: #765716; }
+.project-card-visit:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.project-card-visit[hidden] { display: none; }
+/* Night: card keeps the parchment bright, matching the panel. */
+html.night .project-card {
+  background: linear-gradient(180deg, #f1ebdf, #e0d5bb);
+  border-color: var(--border-strong);
+}
+@media (max-width: 700px) {
+  .project-card { padding: 22px 18px 20px; }
+  .project-card h3 { font-size: 21px; }
+}
+
+/* --- Project Thumbnails ---------------------------------------------------- */
+/* Rows with a screenshot swap the icon column for a small preview. */
+.entry-thumb {
+  flex: 0 0 auto; width: 112px; height: 68px; object-fit: cover;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  align-self: start; background: #e8e0cf;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.scroll-entries > li.has-thumb > a {
+  grid-template-columns: 112px minmax(0, 1fr) 18px;
+}
+.scroll-entries > li.has-thumb > a:hover .entry-thumb {
+  transform: scale(1.03);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+/* Card thumbnail: wide banner under the close button. */
+.project-card-thumb {
+  width: 100%; height: auto; max-height: 280px; object-fit: cover;
+  margin: 0 0 16px; border: 1px solid var(--border-strong);
+  border-radius: var(--radius); background: #e8e0cf;
+}
+.project-card-thumb[hidden] { display: none; }
+@media (max-width: 700px) {
+  .entry-thumb { width: 84px; height: 52px; }
+  .scroll-entries > li.has-thumb > a { grid-template-columns: 84px minmax(0, 1fr) 18px; }
+}

@@ -42,7 +42,6 @@ try { if (localStorage.getItem('night') === '1') document.documentElement.classL
     <!-- Buttons built by script.js from content.json -->
   </div>
   <div class="town-ground" aria-hidden="true"></div>
-  <div class="town-patrol" aria-hidden="true"></div>
   <div class="character-wrap" id="char"><div class="character" id="char-el"></div></div>
   <p class="strip-hint" aria-hidden="true">← → walk the town · / search</p>
 </div>
@@ -88,6 +87,21 @@ try { if (localStorage.getItem('night') === '1') document.documentElement.classL
   </div>
 
 </main>
+
+<!-- Project detail dialog: opened by script.js when an entry has details. -->
+<div class="project-overlay" id="project-overlay" hidden>
+  <div class="project-overlay-backdrop" data-close></div>
+  <article class="project-card" role="dialog" aria-modal="true" aria-labelledby="project-card-title">
+    <button class="project-card-close" id="project-card-close" type="button" aria-label="Close">×</button>
+    <img class="project-card-thumb" id="project-card-thumb" alt="" aria-hidden="true" hidden>
+    <h3 id="project-card-title"></h3>
+    <p class="project-card-meta" id="project-card-meta"></p>
+    <p class="project-card-desc" id="project-card-desc"></p>
+    <ul class="project-card-points" id="project-card-points"></ul>
+    <div class="project-card-tags" id="project-card-tags"></div>
+    <a class="project-card-visit" id="project-card-visit" target="_blank" rel="noopener noreferrer">Visit project →</a>
+  </article>
+</div>
 
 <div class="internal-badge" id="internal-badge" hidden>Internal</div>
 

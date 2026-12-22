@@ -58,6 +58,7 @@
     },
     {
       "key": "library",
+      "hidden": true,
       "label": "Library",
       "exterior": "workshop-transparent-door.webp",
       "big": true,
@@ -86,19 +87,52 @@
       "intro": "Things I forge.",
       "entries": [
         {
+          "title": "Me-Chilling Cafes",
+          "meta": "App · Dec 2026",
+          "url": "https://me-chilling-cafes-sg.netlify.app/",
+          "desc": "An aggregration of social media reviews of different cafes in Singapore",
+          "icon": "item-hammer-transparent.webp",
+          "topics": [
+            "Cafe",
+            "Maps",
+            "Tools"
+          ],
+          "tags": [
+            "Leaflet",
+            "Netlify"
+          ],
+          "details": "An aggregation of social media reviews of different cafes in Singapore, collected in one place so you can decide where to chill next.",
+          "points": [
+            "Cafes plotted on an interactive Leaflet map of Singapore",
+            "Reviews aggregated from social media, organised per cafe",
+            "Built as a static site and hosted on Netlify"
+          ],
+          "thumb": "thumbs/me_chilling_cafes_sg.jpg"
+        },
+        {
           "title": "Singapore Resale Public Housing Analysis",
           "meta": "Visualisation · 2024",
           "url": "https://sg-housing-flash.vercel.app/",
           "desc": "Personal project using Singapore public housing resale data from data.gov.sg to analyse our Singapore public housing resale prices.",
           "icon": "item-hammer-transparent.webp",
-          "topics": ["Housing", "Data"],
+          "topics": [
+            "Housing",
+            "Data"
+          ],
           "tags": [
             "Cloudflare R2",
             "D3.js",
             "React",
             "Vercel",
             "Clickhouse"
-          ]
+          ],
+          "details": "A personal dashboard that makes Singapore public housing resale prices explorable, built on the official resale transactions from data.gov.sg.",
+          "points": [
+            "Resale transaction data from data.gov.sg, analysed end to end",
+            "Interactive D3.js charts for prices across towns, flat types and years",
+            "Served as a Vercel app, with Cloudflare R2 storage and Clickhouse for queries"
+          ],
+          "thumb": "thumbs/sg_housing_flash.jpg"
         },
         {
           "title": "Book Notes Mind Map",
@@ -106,12 +140,21 @@
           "url": "https://cliff-library-books.netlify.app/",
           "desc": "A network graph of books I read since 2011. For personal use, but releasing it for fun.",
           "icon": "item-hammer-transparent.webp",
-          "topics": ["Data"],
+          "topics": [
+            "Data"
+          ],
           "tags": [
             "HTML",
             "Javascript",
             "Netlify"
-          ]
+          ],
+          "details": "A network graph of every book I have read since 2011, showing how ideas and topics connect across years of reading.",
+          "points": [
+            "Each book is a node, linked by shared topics and themes",
+            "Personal reading history visualised as an interactive network",
+            "Built with plain HTML and Javascript, hosted on Netlify"
+          ],
+          "thumb": "thumbs/cliff_library_books.jpg"
         },
         {
           "title": "Fitness Package Tracker",
@@ -119,11 +162,20 @@
           "url": "https://cliff-fitness-tracker.netlify.app/",
           "desc": "Tracker of all the fitness package I bought, so none will expire on me. Uses localstorage, so you cannot see my packages. Neither can I see yours. No login or payment required.",
           "icon": "item-hammer-transparent.webp",
-          "topics": ["Tools"],
+          "topics": [
+            "Tools"
+          ],
           "tags": [
             "React",
             "Netlify"
-          ]
+          ],
+          "details": "A tracker for all the fitness packages I have bought, so none of them quietly expire on me.",
+          "points": [
+            "Everything stays in your browser via localstorage: no login, no payment, no server",
+            "You cannot see my packages and I cannot see yours",
+            "Shows remaining sessions and expiry at a glance"
+          ],
+          "thumb": "thumbs/cliff_fitness_tracker.jpg"
         },
         {
           "title": "Grocery Run Planner",
@@ -131,11 +183,20 @@
           "url": "https://cliff-grocery-run.netlify.app/",
           "desc": "Quick grocery items calculator, with the quirky feature toggling of items to the final sum for the flicker-minded.",
           "icon": "item-hammer-transparent.webp",
-          "topics": ["Tools"],
+          "topics": [
+            "Tools"
+          ],
           "tags": [
             "React",
             "Netlify"
-          ]
+          ],
+          "details": "A quick grocery items calculator, made for deciding what makes the cut on the next grocery run.",
+          "points": [
+            "Add items and see the final sum update instantly",
+            "Quirky feature: toggle items in and out of the sum for the fickle-minded",
+            "Runs entirely in the browser with nothing to install"
+          ],
+          "thumb": "thumbs/cliff_grocery_run.jpg"
         },
         {
           "title": "AI Driven Workflows",
@@ -143,12 +204,22 @@
           "url": "https://ai-workflows-showcase-hdb.netlify.app/",
           "desc": "Sharing the thought process to using AI for my public housing dashboard.",
           "icon": "item-hammer-transparent.webp",
-          "topics": ["AI", "Data"],
+          "topics": [
+            "AI",
+            "Data"
+          ],
           "tags": [
             "React",
             "Netlify",
             "Google AI Studio"
-          ]
+          ],
+          "details": "The thought process behind using AI to build and maintain my public housing resale dashboard.",
+          "points": [
+            "How AI fits into my data workflow, from idea to production",
+            "Concrete examples taken from the HDB resale dashboard",
+            "Built with React and Google AI Studio"
+          ],
+          "thumb": "thumbs/ai_workflows_showcase_hdb.jpg"
         },
         {
           "title": "Vibe Coding Workshop",
@@ -156,10 +227,20 @@
           "url": "https://pma-vibe-coding.netlify.app/",
           "desc": "Slides for a 2.5-hour workshop for a group of non-technical professionals.",
           "icon": "item-hammer-transparent.webp",
-          "topics": ["AI", "Teaching"],
+          "topics": [
+            "AI",
+            "Teaching"
+          ],
           "tags": [
             "Google AI Studio"
-          ]
+          ],
+          "details": "Slides for a 2.5-hour vibe coding workshop aimed at non-technical professionals.",
+          "points": [
+            "Zero-install local tools, so attendees code along from the browser",
+            "Practical exercises designed for people who do not code for a living",
+            "Built with Google AI Studio"
+          ],
+          "thumb": "thumbs/pma_vibe_coding.jpg"
         },
         {
           "title": "Vibe Coding a Dashboard",
@@ -167,15 +248,26 @@
           "url": "https://dssg-26-11-2025-vibe-code.netlify.app/",
           "desc": "Sharing some learnings on my attempts to vibe code an analytics dashboard.",
           "icon": "item-hammer-transparent.webp",
-          "topics": ["AI", "Teaching"],
+          "topics": [
+            "AI",
+            "Teaching"
+          ],
           "tags": [
             "Google AI Studio"
-          ]
+          ],
+          "details": "Sharing some learnings from my attempts to vibe code an analytics dashboard.",
+          "points": [
+            "What worked and what did not when prompting an entire dashboard into existence",
+            "Practical tips for iterating on AI-generated code",
+            "Presented at a data science meetup, Nov 2025"
+          ],
+          "thumb": "thumbs/dssg_26_11_2025_vibe_code.jpg"
         }
       ]
     },
     {
       "key": "market",
+      "hidden": true,
       "label": "Market",
       "exterior": "market-transparent.webp",
       "big": true,

@@ -27,26 +27,6 @@ function abs(x) {
   return Math.abs(x);
 }
 
-/* Spawn tiny dust particles around each building image */
-function createParticles(img) {
-  const count = 12;
-  for (let i = 0; i < count; i++) {
-    const p = document.createElement('div');
-    p.className = 'particle fall';
-    const rect = img.getBoundingClientRect();
-    let left = rect.left + Math.random() * rect.width - rect.width / 2;
-    let top = rect.top + Math.random() * rect.height - rect.height / 2;
-    p.style.left = left + 'px';
-    p.style.top = top + 'px';
-    p.style.width = '3px';
-    p.style.height = '3px';
-    p.style.background = 'var(--ink)';
-    p.style.borderRadius = '50%';
-    p.style.transform = `translate(${left}px, ${top}px)`;
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 1200);
-  }
-}
 const mqMobile = matchMedia(`(max-width: ${CONFIG.mobileBreakpoint}px)`);
 
 const LABELS = {
@@ -173,18 +153,23 @@ function buildEntryHTML(entry, defaultIcon) {
   const icon = entry.icon || defaultIcon;
   const desc = entry.desc ? `<p class="entry-desc-text">${entry.desc}</p>` : '';
   const slug = slugify(entry.title);
-  const inner = `<img class="entry-icon" src="assets/${icon}" alt="" aria-hidden="true" width="36" height="36">
+  // A thumb beats the item icon when one exists.
+  const art = entry.thumb
+    ? `<img class="entry-thumb" src="assets/${entry.thumb}" alt="" aria-hidden="true" width="112" height="68" loading="lazy">`
+    : `<img class="entry-icon" src="assets/${icon}" alt="" aria-hidden="true" width="36" height="36">`;
+  const inner = `${art}
     <div class="entry-content">
       <div class="entry-head"><span class="entry-title">${entry.title}</span><span class="entry-meta">${entry.meta}</span></div>
       ${desc}
-      ${buildTagsHTML(entry.tags)}
+      ${(entry.details || (entry.points && entry.points.length)) ? '' : buildTagsHTML(entry.tags)}
     </div>`;
   // An entry with no url is a placeholder, not a link.
+  const cls = [entry.url ? '' : 'entry-pending', entry.thumb ? 'has-thumb' : ''].filter(Boolean).join(' ');
   if (!entry.url) {
-    return `<li id="entry-${slug}" data-slug="${slug}" class="entry-pending">${inner}
+    return `<li id="entry-${slug}" data-slug="${slug}" class="${cls}">${inner}
     <span class="entry-arrow" aria-hidden="true">·</span></li>`;
   }
-  return `<li id="entry-${slug}" data-slug="${slug}"><a href="${entry.url}" target="_blank" rel="noopener noreferrer">
+  return `<li id="entry-${slug}" data-slug="${slug}" class="${cls}"><a href="${entry.url}" target="_blank" rel="noopener noreferrer">
     ${inner}
     <span class="entry-arrow">→</span></a></li>`;
 }
@@ -408,6 +393,89 @@ function applyHash() {
   return true;
 }
 
+/* --- PROJECT CARD DIALOG -------------------------------------------------- */
+/* An entry with details opens a card on this page instead of jumping away. */
+const cardEl = {
+  overlay: null, title: null, meta: null, desc: null,
+  points: null, tags: null, visit: null, close: null,
+};
+let cardLastFocus = null;
+
+function findEntryBySlug(slug) {
+  const b = buildings[idx];
+  const entries = (b && b._raw && b._raw.entries) || [];
+  return entries.find(e => slugify(e.title) === slug);
+}
+
+function openProjectCard(entry, opener) {
+  cardEl.overlay = cardEl.overlay || $('project-overlay');
+  cardEl.title = cardEl.title || $('project-card-title');
+  cardEl.meta = cardEl.meta || $('project-card-meta');
+  cardEl.desc = cardEl.desc || $('project-card-desc');
+  cardEl.points = cardEl.points || $('project-card-points');
+  cardEl.tags = cardEl.tags || $('project-card-tags');
+  cardEl.visit = cardEl.visit || $('project-card-visit');
+  cardEl.close = cardEl.close || $('project-card-close');
+
+  const thumb = cardEl.overlay.querySelector('#project-card-thumb');
+  if (entry.thumb) {
+    thumb.src = 'assets/' + entry.thumb;
+    thumb.hidden = false;
+  } else {
+    thumb.removeAttribute('src');
+    thumb.hidden = true;
+  }
+
+  cardEl.title.textContent = entry.title;
+  cardEl.meta.textContent = entry.meta || '';
+  cardEl.desc.textContent = entry.details || '';
+  cardEl.points.innerHTML = (entry.points || [])
+    .map(p => `<li>${p}</li>`).join('');
+  cardEl.tags.innerHTML = buildTagsHTML(entry.tags);
+  cardEl.visit.href = entry.url;
+  cardEl.visit.hidden = !entry.url;
+
+  cardLastFocus = opener || null;
+  cardEl.overlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+  cardEl.close.focus();
+
+  phCapture('project_card_opened', {
+    building: buildings[idx]?.key,
+    entry_title: entry.title
+  });
+}
+
+function closeProjectCard() {
+  if (cardEl.overlay && cardEl.overlay.hidden) return;
+  cardEl.overlay.hidden = true;
+  document.body.style.overflow = '';
+  if (cardLastFocus) cardLastFocus.focus();
+}
+
+function setupProjectCard() {
+  const overlay = $('project-overlay');
+  overlay.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) closeProjectCard();
+  });
+  $('project-card-close').addEventListener('click', closeProjectCard);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !overlay.hidden) closeProjectCard();
+  });
+
+  // An entry with details opens the card; all others keep their direct link.
+  ui.body.addEventListener('click', e => {
+    const a = e.target.closest('.scroll-entries a[href]');
+    if (!a) return;
+    const li = a.closest('li');
+    const entry = li && findEntryBySlug(li.dataset.slug);
+    if (entry && (entry.details || (entry.points && entry.points.length))) {
+      e.preventDefault();
+      openProjectCard(entry, a);
+    }
+  });
+}
+
 /* --- LOAD CONTENT & INIT ---------------------------------------------------- */
 let buildings = [];
 let buttons = [];
@@ -425,8 +493,9 @@ async function init() {
     ui.strip.querySelector('.hero-title h1').textContent = data.site.title;
     ui.strip.querySelector('.hero-title p').textContent = data.site.tagline;
 
-    // Transform content.json buildings into internal format
-    buildings = data.buildings.map(b => ({
+    // Transform content.json buildings into internal format.
+    // A building with "hidden": true is left out of the town until it is ready.
+    buildings = data.buildings.filter(b => !b.hidden).map(b => ({
       key: b.key,
       label: b.label,
       img: `assets/${b.exterior}`,
@@ -439,14 +508,11 @@ async function init() {
       _raw: b
     }));
 
-    // Spawn dust particles around images
-    buildings.forEach(b => {
-      if (b.img) createParticles(b.img);
-    });
-    layout();
     buildButtons();
     setupListeners();
     setupScrollFilterListeners();
+    setupProjectCard();
+    layout();
     if (!applyHash()) select(0, buildings[0].key, 'initial', '');
 
   } catch (err) {
